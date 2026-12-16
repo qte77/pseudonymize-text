@@ -19,7 +19,7 @@ One audience per file — reference, don't duplicate (estate contract:
 | --- | --- | --- |
 | [README.md](README.md) | users / evaluators | what this is, why, how — the front door |
 | CONTRIBUTING.md (this file) | contributors | workflow, commands, conventions, releasing |
-| [AGENTS.md](AGENTS.md) | AI agents | behavioural rules, decision framework (`CLAUDE.md` loads the same) |
+| [AGENTS.md](AGENTS.md) | AI agents | behavioural rules, decision framework |
 | [CHANGELOG.md](CHANGELOG.md) | everyone | notable changes by version (Keep a Changelog) |
 
 ## Commands
