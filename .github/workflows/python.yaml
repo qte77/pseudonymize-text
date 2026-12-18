@@ -5,6 +5,7 @@ on:
     paths:
       - "**/*.py"
       - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/python.yaml"
   push:
     branches: [main]
