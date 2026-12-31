@@ -9,6 +9,7 @@ from pseudonymize_text.detectors.structured import (
     detect_phones,
     detect_ssns,
 )
+from pseudonymize_text.tokenize import canonicalize, hmac_token
 
 
 def test_detect_emails_basic() -> None:
@@ -57,3 +58,41 @@ def test_detect_ssns_us_format() -> None:
     spans = list(detect_ssns(text))
     assert [s.text for s in spans] == ["123-45-6789"]
     assert all(s.detector == "structured:ssn" for s in spans)
+
+
+@pytest.mark.parametrize(
+    ("spaced", "tail"),
+    [
+        ("GB29 NWBK 6016 1331 9268 19", " UK account"),
+        ("DE89 3704 0044 0532 0130 00", " EUR"),
+        ("DE89\u00a03704\u00a00044\u00a00532\u00a00130\u00a000", " EUR"),
+        # Last group is a full four characters, so the next word looks like a group.
+        ("BE71 0961 2345 6769", " BANK"),
+    ],
+)
+def test_detect_ibans_grouped_form_spans_exactly_the_iban(spaced: str, tail: str) -> None:
+    spans = list(detect_ibans(f"IBAN {spaced}{tail}"))
+
+    assert [(s.start, s.text) for s in spans] == [(5, spaced)]
+
+
+def test_detect_ibans_grouped_form_gets_same_token_as_unspaced() -> None:
+    text = "GB29 NWBK 6016 1331 9268 19 and GB29NWBK60161331926819"
+    tokens = [
+        hmac_token(b"k" * 32, "IBAN", "v", canonicalize(s.text, s.type))
+        for s in detect_ibans(text)
+    ]
+
+    assert len(tokens) == 2
+    assert tokens[0] == tokens[1]
+
+
+def test_detect_ibans_found_after_iban_shaped_reference() -> None:
+    # "XY12" looks like the start of an IBAN and must not consume the real one.
+    spans = list(detect_ibans("Ref XY12 DE89 3704 0044 0532 0130 00"))
+
+    assert [s.text for s in spans] == ["DE89 3704 0044 0532 0130 00"]
+
+
+def test_detect_ibans_rejects_invalid_grouped_checksum() -> None:
+    assert list(detect_ibans("GB29 NWBK 6016 1331 9268 18 UK")) == []
