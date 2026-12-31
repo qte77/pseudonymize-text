@@ -14,17 +14,19 @@ A name mention counts as caught only if every letter and digit in it is hidden. 
 
 ## Results
 
-| On 127 court cases | Before (`2488567`) | After (`89ae464`) | Bar |
+| Measure | Before (`2488567`) | After (`89ae464`) | Bar |
 | --- | --- | --- | --- |
 | Name mentions caught | 460 of 4,138 (11%) | 3,539 of 4,138 (86%) | 70% |
 | Valid spaced IBANs caught | 0 of 3 | 3 of 3 | 3 of 3 |
 | Invalid spaced IBAN caught | no | no | no |
 
+The name row counts mentions in the 127 court cases. The goal checks spaced IBANs with a test; see [IBAN tests](#iban-tests).
+
 ## IBAN tests
 
 Both are in `tests/test_detectors_structured.py`:
 
-- `tests/test_detectors_structured.py::test_detect_ibans_grouped_form_spans_exactly_the_iban`: valid grouped IBANs are caught. It has four cases: GB, DE and BE with spaces, and DE with no-break spaces.
+- `tests/test_detectors_structured.py::test_detect_ibans_grouped_form_spans_exactly_the_iban`: valid grouped IBANs are caught. It has four cases: GB, DE and BE with spaces, and DE with no-break spaces. qte77/qte77#274 does not say which three cases its table counts.
 - `tests/test_detectors_structured.py::test_detect_ibans_rejects_invalid_grouped_checksum`: a grouped IBAN with a wrong checksum is not caught.
 
 ## Limits
@@ -35,4 +37,4 @@ Both are in `tests/test_detectors_structured.py`:
 
 ## Reproduce
 
-This repo has no script for this benchmark. The run and its method are described in qte77/qte77#274.
+No script for this run is recorded, here or in qte77/qte77#274. That issue gives the counting method, the model and the locked packages only.
