@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" role="img" aria-label="pseudonymize bird's-eye — public output lane vs secret artifacts lane">
   <title>pseudonymize — bird's-eye view: public output vs secret artifacts</title>
-  <desc>Pseudonymize bird's-eye view. The public lane (top, green, solid) shows the data flow that produces ./out/: inputs from ./in/ and terms.csv flow through walker, detectors (terms, structured, NER), replacer (dedupe and right-to-left substitution), and tokenize (HMAC-SHA256), landing in ./out/ — safe to share. The secret lane (bottom, red, dashed) holds artifacts that must stay private: the HMAC key (from environment or --key-file), report.jsonl (audit trail emitted by detect and apply), and mapping.json (written on apply, links tokens back to plaintext). Dashed crossing arrows show the key flowing up into tokenize, replacer writing report.jsonl, and tokenize writing mapping.json. A trust boundary divides the two lanes — ./out/ is the only distributable artifact.</desc>
+  <desc>Pseudonymize bird's-eye view. The public lane (top, green, solid) shows the data flow that produces ./out/: inputs from ./in/ and terms.csv flow through walker, detectors (terms, structured, NER), replacer (dedupe and right-to-left substitution), and tokenize (HMAC-SHA256), landing in ./out/ — distributable after review. The secret lane (bottom, red, dashed) holds artifacts that must stay private: the HMAC key (from environment or --key-file), report.jsonl (audit trail emitted by detect and apply), and mapping.json (written on apply, links tokens back to plaintext). Dashed crossing arrows show the key flowing up into tokenize, replacer writing report.jsonl, and tokenize writing mapping.json. A trust boundary divides the two lanes — ./out/ is the only distributable artifact.</desc>
   <style>
     :root { color-scheme: light dark; }
     .bg { fill: #ffffff; }
@@ -45,7 +45,7 @@
   <rect class="bg" width="100%" height="100%" />
 
   <text class="lane-label public-label" x="20" y="46">public lane</text>
-  <text class="lane-sub public-label" x="20" y="64">safe to share · solid</text>
+  <text class="lane-sub public-label" x="20" y="64">distributable after review · solid</text>
   <text class="lane-label secret-label" x="20" y="366">secret lane</text>
   <text class="lane-sub secret-label" x="20" y="384">keep private · dashed</text>
 
