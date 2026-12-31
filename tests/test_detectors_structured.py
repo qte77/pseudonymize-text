@@ -96,3 +96,32 @@ def test_detect_ibans_found_after_iban_shaped_reference() -> None:
 
 def test_detect_ibans_rejects_invalid_grouped_checksum() -> None:
     assert list(detect_ibans("GB29 NWBK 6016 1331 9268 18 UK")) == []
+
+
+def test_detect_ibans_checks_each_candidate_at_most_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Dense IBAN-shaped text costs one mod-97 check per candidate, not one per group.
+
+    Only the trim with the country's IBAN length can be valid, so the others are
+    skipped before validating (#164 review).
+    """
+    from pseudonymize_text.detectors import structured
+
+    calls = 0
+    real_is_valid = structured.iban.is_valid
+
+    def counting_is_valid(number: str, check_country: bool = True) -> bool:
+        nonlocal calls
+        calls += 1
+        return real_is_valid(number, check_country=check_country)
+
+    monkeypatch.setattr(structured.iban, "is_valid", counting_is_valid)
+    # 50 candidates of 7 groups; a German IBAN has 22 characters, which no trim here has.
+    dense = "\n".join("DE00 AAAA BBBB CCCC DDDD EEEE FFFF GGGG" for _ in range(50))
+    # 50 candidates with 22 characters but a bad checksum: one check each.
+    sized = "\n".join("DE00 AAAA BBBB CCCC DDDD EE" for _ in range(50))
+
+    assert list(detect_ibans(dense)) == []
+    assert list(detect_ibans(sized)) == []
+    assert calls <= 50

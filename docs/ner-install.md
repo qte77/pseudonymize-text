@@ -20,15 +20,15 @@ pip install \
   --require-hashes
 ```
 
-The wheel's SHA-256 must be recorded in your environment's lockfile or in a `requirements-ner.txt`:
+The wheel's SHA-256 must be recorded in your environment's lockfile or in a `requirements-ner.txt`. The `ner` job in `.github/workflows/python.yaml` holds the pinned hash; copy it from there, so the workflow stays the single source:
 
 ```text
-# requirements-ner.txt (template — fill in the real hash before use)
+# requirements-ner.txt (template — the hash is the one in .github/workflows/python.yaml)
 https://github.com/explosion/spacy-models/releases/download/xx_ent_wiki_sm-3.7.0/xx_ent_wiki_sm-3.7.0-py3-none-any.whl \
-  --hash=sha256:<paste hash here>
+  --hash=sha256:<hash from the ner job>
 ```
 
-To compute the hash:
+When the pin moves to a new model version, compute the new hash and update the workflow:
 
 ```bash
 curl -sL <wheel URL> | sha256sum

@@ -9,9 +9,10 @@ applies the per-type canonical form at hashing time.
 
 import re
 from collections.abc import Iterator
+from functools import cache
 
 import phonenumbers
-from stdnum import iban
+from stdnum import iban, numdb
 from stdnum.luhn import is_valid as luhn_is_valid
 
 from ..replacer import Span
@@ -27,6 +28,7 @@ _IBAN_CANDIDATE_RE = re.compile(
     r"|(?:[ \xa0][A-Z0-9]{4}){2,7}(?:[ \xa0][A-Z0-9]{1,3})?)\b))"
 )
 _IBAN_SEPARATOR_RE = re.compile(r"[ \xa0]")
+_BBAN_PART_RE = re.compile(r"(\d+)![nac]")
 _CC_CANDIDATE_RE = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
 
 
@@ -54,14 +56,31 @@ def detect_phones(text: str, *, default_region: str | None = None) -> Iterator[S
         )
 
 
+@cache
+def _iban_length(country: str) -> int | None:
+    """Length of the country's IBAN without separators, from the stdnum registry."""
+    props = numdb.get("iban").info(country)[0][1]
+    bban = props.get("bban")
+    if not bban:
+        return None
+    return 4 + sum(int(n) for n in _BBAN_PART_RE.findall(bban))
+
+
 def _longest_valid_iban(candidate: str) -> str | None:
-    """Trim trailing groups until mod-97 passes; a following word can look like one."""
-    while not iban.is_valid(_IBAN_SEPARATOR_RE.sub("", candidate)):
-        cuts = [m.start() for m in _IBAN_SEPARATOR_RE.finditer(candidate)]
-        if not cuts:
-            return None
-        candidate = candidate[: cuts[-1]]
-    return candidate
+    """Trim trailing groups to the country's IBAN length; a following word can look like one.
+
+    Only that length can pass ``iban.is_valid``, so mod-97 runs at most once.
+    """
+    length = _iban_length(candidate[:2])
+    if length is None:
+        return None
+    cuts = [m.start() for m in _IBAN_SEPARATOR_RE.finditer(candidate)]
+    # The prefix ending at the k-th separator holds ``end - k`` IBAN characters.
+    for k, end in enumerate([*cuts, len(candidate)]):
+        if end - k == length:
+            prefix = candidate[:end]
+            return prefix if iban.is_valid(_IBAN_SEPARATOR_RE.sub("", prefix)) else None
+    return None
 
 
 def detect_ibans(text: str) -> Iterator[Span]:

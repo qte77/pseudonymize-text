@@ -2,8 +2,8 @@
 
 - NER: entities labelled `PER` (the default model `xx_ent_wiki_sm`) are now
   reported as `name`; before, detected person names stayed in clear text (#163)
-- IBANs written in space-separated groups are now detected, and get the same
-  token as the unspaced form (#163)
+- IBANs written in groups separated by a single space or no-break space are now
+  detected, and get the same token as the unspaced form (#163)
 
 ### Changed
 
