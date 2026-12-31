@@ -20,7 +20,13 @@ _EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"
 )
 _SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_IBAN_CANDIDATE_RE = re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b")
+# Electronic form, or print form: 4-char groups split by one space or NBSP.
+# The lookahead lets a candidate start inside an earlier, rejected one.
+_IBAN_CANDIDATE_RE = re.compile(
+    r"\b(?=([A-Z]{2}\d{2}(?:[A-Z0-9]{11,30}"
+    r"|(?:[ \xa0][A-Z0-9]{4}){2,7}(?:[ \xa0][A-Z0-9]{1,3})?)\b))"
+)
+_IBAN_SEPARATOR_RE = re.compile(r"[ \xa0]")
 _CC_CANDIDATE_RE = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
 
 
@@ -48,18 +54,33 @@ def detect_phones(text: str, *, default_region: str | None = None) -> Iterator[S
         )
 
 
+def _longest_valid_iban(candidate: str) -> str | None:
+    """Trim trailing groups until mod-97 passes; a following word can look like one."""
+    while not iban.is_valid(_IBAN_SEPARATOR_RE.sub("", candidate)):
+        cuts = [m.start() for m in _IBAN_SEPARATOR_RE.finditer(candidate)]
+        if not cuts:
+            return None
+        candidate = candidate[: cuts[-1]]
+    return candidate
+
+
 def detect_ibans(text: str) -> Iterator[Span]:
-    """Yield a ``Span`` for every mod-97-valid IBAN candidate."""
+    """Yield a ``Span`` for every mod-97-valid IBAN, unspaced or in print groups."""
+    end = 0
     for m in _IBAN_CANDIDATE_RE.finditer(text):
-        candidate = m.group(0)
-        if iban.is_valid(candidate):
-            yield Span(
-                start=m.start(),
-                end=m.end(),
-                text=candidate,
-                type="iban",
-                detector="structured:iban",
-            )
+        if m.start() < end:
+            continue
+        found = _longest_valid_iban(m.group(1))
+        if found is None:
+            continue
+        end = m.start() + len(found)
+        yield Span(
+            start=m.start(),
+            end=end,
+            text=found,
+            type="iban",
+            detector="structured:iban",
+        )
 
 
 def detect_credit_cards(text: str) -> Iterator[Span]:
