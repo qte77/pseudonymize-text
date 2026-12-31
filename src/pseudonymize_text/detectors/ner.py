@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from ..replacer import Span
 
 _LABEL_TO_TYPE: dict[str, str] = {
+    "PER": "name",  # xx_ent_wiki_sm
     "PERSON": "name",
     "ORG": "org",
     "GPE": "loc",
@@ -34,8 +35,8 @@ def detect_ner(
     ``ImportError`` with an actionable install hint if the ``[ner]``
     extra is not installed.
 
-    Label mapping (spaCy → our type): ``PERSON``→``name``, ``ORG``→``org``,
-    ``GPE``/``LOC``→``loc``. Other labels are dropped.
+    Label mapping (spaCy → our type): ``PER``/``PERSON``→``name``,
+    ``ORG``→``org``, ``GPE``/``LOC``→``loc``. Other labels are dropped.
 
     ``stoplist`` entries are compared case-insensitively against each
     entity's surface text and exclude matches.
