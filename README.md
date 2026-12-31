@@ -62,6 +62,7 @@ Reversible pseudonymization sits between one-way redaction and full anonymizatio
 - [examples/](examples/) — runnable end-to-end demo (`make demo`) on a small sample corpus
 - [docs/TERMS_CSV.md](docs/TERMS_CSV.md) — term-list input schema
 - [docs/COMPLIANCE.md](docs/COMPLIANCE.md) — GDPR / ENISA / EDPB / NIST posture
+- [docs/benchmarks/tab-echr-test.md](docs/benchmarks/tab-echr-test.md) — name and spaced-IBAN results on the TAB echr_test cases
 - [docs/SECURITY.md](docs/SECURITY.md) — threat model, key & mapping handling
 - [docs/HASHING.md](docs/HASHING.md) — token construction, canonicalization, stability
 - [docs/GLOSSARY.md](docs/GLOSSARY.md) — abbreviations, PII vs PHI
