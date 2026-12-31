@@ -20,15 +20,15 @@ pip install \
   --require-hashes
 ```
 
-The wheel's SHA-256 must be recorded in your environment's lockfile or in a `requirements-ner.txt`:
+The wheel's SHA-256 must be recorded in your environment's lockfile or in a `requirements-ner.txt`. The `ner` job in `.github/workflows/python.yaml` holds the pinned hash; copy it from there, so the workflow stays the single source:
 
 ```text
-# requirements-ner.txt (template — fill in the real hash before use)
+# requirements-ner.txt (template — the hash is the one in .github/workflows/python.yaml)
 https://github.com/explosion/spacy-models/releases/download/xx_ent_wiki_sm-3.7.0/xx_ent_wiki_sm-3.7.0-py3-none-any.whl \
-  --hash=sha256:<paste hash here>
+  --hash=sha256:<hash from the ner job>
 ```
 
-To compute the hash:
+When the pin moves to a new model version, compute the new hash and update the workflow:
 
 ```bash
 curl -sL <wheel URL> | sha256sum
@@ -40,4 +40,4 @@ The model is part of the **operator stability matrix** in [HASHING.md §7](HASHI
 
 ## 4. CI considerations
 
-Project CI (`.github/workflows/python.yaml`) does **not** install `[ner]` — the matrix runs against the core install only. NER tests use `pytest.importorskip("spacy")` and are skipped in CI. To exercise them, run locally after step 1+2 above.
+The `test` matrix in `.github/workflows/python.yaml` runs the core install only, so NER tests that need spaCy are skipped there. The separate `ner` job installs `[ner]` and the hash-pinned model, then runs `tests/test_detectors_ner.py`. It uses `--no-deps`: the 3.7.0 model declares `spacy<3.8`, while `uv.lock` pins a newer spaCy, which loads the model with a compatibility warning. A later `uv sync` removes the model again.

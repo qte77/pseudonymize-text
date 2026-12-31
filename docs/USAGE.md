@@ -116,7 +116,7 @@ PSEUDONYMIZE_KEY=$(cat .key) \
 
 After `apply`, three artifacts exist:
 
-- `runs/out/` — mirrored corpus with tokens (safe to share).
+- `runs/out/` — mirrored corpus with tokens. Detection is incomplete, so review it and the report before sharing ([detection completeness](COMPLIANCE.md#what-we-do-not-claim)).
 - `runs/mapping.json` — token ↔ plaintext map (treat as **secret**).
 - `runs/report.jsonl` — audit trail of what was substituted (treat as secret if it contains plaintext).
 

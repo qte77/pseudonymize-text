@@ -19,6 +19,8 @@
 - **Audit-first** — `detect` produces a JSONL plan; `apply` executes it byte-identically.
 
 > **What this isn't** — not anonymization (output is still personal data). Detectors are jurisdiction-tagged ([ADR_003 coverage table](docs/decisions/ADR_003.md#detector-coverage-by-jurisdiction-source-of-truth)): international + US default, with opt-in US PHI (NPI/DEA/VIN, plus context-cued MRN via `--phi-context`; see [docs/PHI.md](docs/PHI.md)) and EU national IDs (`--detectors eu`). Device IDs, image OCR, and binary mail attachments stay out of scope. See [docs/USER_STORIES.md](docs/USER_STORIES.md) for coverage by support level and [docs/COMPLIANCE.md § What we do not claim](docs/COMPLIANCE.md#what-we-do-not-claim) for the formal non-claims.
+>
+> **Review before sharing** — detection is incomplete, and NER is a discovery aid, not a guarantee. Check the report and the output yourself; see [detection completeness](docs/COMPLIANCE.md#what-we-do-not-claim).
 
 ## How
 
