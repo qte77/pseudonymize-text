@@ -28,3 +28,22 @@ jobs:
       - run: uv sync
       - run: uv run ruff check --no-cache .
       - run: uv run pytest --cov=src/pseudonymize_text --cov-fail-under=80
+
+  # The [ner] extra plus the pinned model (docs/ner-install.md), so the real-model tests run.
+  ner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra ner
+      # --no-deps: the 3.7.0 wheel declares spacy<3.8 and would downgrade the locked spaCy.
+      - name: Install the pinned, hash-checked model
+        run: |
+          echo 'https://github.com/explosion/spacy-models/releases/download/xx_ent_wiki_sm-3.7.0/xx_ent_wiki_sm-3.7.0-py3-none-any.whl --hash=sha256:66c227a793f8a79814d6ca1da7c0ae633172e2fb0a94737bc8bd2e517479e73c' > "$RUNNER_TEMP/requirements-ner.txt"
+          uv pip install --no-deps --require-hashes -r "$RUNNER_TEMP/requirements-ner.txt"
+      # Fail here if the model is missing; the tests would only skip.
+      - run: uv run --no-sync python -c 'import spacy; spacy.load("xx_ent_wiki_sm")'
+      - run: uv run --no-sync pytest tests/test_detectors_ner.py

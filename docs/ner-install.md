@@ -40,4 +40,4 @@ The model is part of the **operator stability matrix** in [HASHING.md §7](HASHI
 
 ## 4. CI considerations
 
-Project CI (`.github/workflows/python.yaml`) does **not** install `[ner]` — the matrix runs against the core install only. NER tests use `pytest.importorskip("spacy")` and are skipped in CI. To exercise them, run locally after step 1+2 above.
+The `test` matrix in `.github/workflows/python.yaml` runs the core install only, so NER tests that need spaCy are skipped there. The separate `ner` job installs `[ner]` and the hash-pinned model, then runs `tests/test_detectors_ner.py`. It uses `--no-deps`: the 3.7.0 model declares `spacy<3.8`, while `uv.lock` pins a newer spaCy, which loads the model with a compatibility warning. A later `uv sync` removes the model again.
