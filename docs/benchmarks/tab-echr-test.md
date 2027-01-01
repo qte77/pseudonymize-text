@@ -32,7 +32,7 @@ Both are in `tests/test_detectors_structured.py`:
 ## Limits
 
 - The bar is not independent. It was set on 2026-12-30, after a trial of the fix had reached 74%. That trial used the newer model 3.8.0, which gives 7% before and 74% after.
-- The measurement was done in a separate session. Only the name row was re-run (see [Reproduce](#reproduce)). The other figures on this page were not: the IBAN rows, the direct-identifier shares and the 3.8.0 trial.
+- The measurement was done in a separate session. Only the name row was re-run (see [Reproduce](#reproduce)). The other figures on this page were not: the IBAN rows, the 3.8.0 trial and all figures in the next point.
 - The tool is still not safe on its own. Direct identifiers were hidden everywhere in their case for 42% of them (3% before). Dates and case numbers stay visible. None of the 127 cases came out free of direct identifiers. About half of the hidden text did not need hiding. Review the output before sharing it.
 
 ## Reproduce
@@ -44,10 +44,8 @@ The name row was re-run on 2027-01-01 with [`scripts/tab_echr_names.py`](../../s
 - Only mentions with entity type `PERSON` count.
 - The tool runs the detection `pseudonymize apply --ner` does with the default detectors and types, with no term list and no ignore list.
 
-Nothing was tuned to match the recorded numbers.
-
 Inputs of the re-run:
 
 - Dataset commit `558e09e26d6b36f5f78440074e6a233946d98bd9`. `echr_test.json` has 127 cases and sha256 `cd0f0f15f84a8739654c7cf30c6be8ce27b051ef73974d39d792a0cb8c846379` (computed locally).
-- Environment at each commit: `uv sync --frozen --extra ner`, then the pinned model as in [ner-install.md](../ner-install.md).
-- Run with each checkout's environment: `<checkout>/.venv/bin/python scripts/tab_echr_names.py <echr_test.json> <result.json>`. The two commits predate the script. It calls internal functions of the CLI and matches the code at both commits; it may need changes when they change.
+- Environment at each commit: Python 3.14, `uv sync --frozen --extra ner`, then the pinned model the way the `ner` job in `.github/workflows/python.yaml` installs it: `uv pip install --no-deps --require-hashes -r requirements-ner.txt`, with the wheel URL and hash from that job. The model asks for spaCy below 3.8, so without `--no-deps` the installer would replace the locked 3.8.21. CI tests Python 3.11 to 3.13; 3.14 is not tested there.
+- Run from the root of this repo with each checkout's environment: `<checkout>/.venv/bin/python scripts/tab_echr_names.py <echr_test.json> <result.json>`. The two commits predate the script. It calls internal functions of the CLI and matches the code at both commits; it may need changes when they change.
