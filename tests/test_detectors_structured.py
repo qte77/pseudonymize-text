@@ -87,6 +87,40 @@ def test_detect_ibans_grouped_form_gets_same_token_as_unspaced() -> None:
     assert tokens[0] == tokens[1]
 
 
+@pytest.mark.parametrize(
+    "sep",
+    [
+        pytest.param("\u202f", id="narrow-no-break-space"),
+        pytest.param("\u2009", id="thin-space"),
+        pytest.param("\t", id="tab"),
+    ],
+)
+def test_detect_ibans_other_group_separators(sep: str) -> None:
+    spaced = sep.join(["DE89", "3704", "0044", "0532", "0130", "00"])
+    spans = list(detect_ibans(f"IBAN {spaced} EUR"))
+
+    assert [(s.start, s.text) for s in spans] == [(5, spaced)]
+    assert canonicalize(spans[0].text, spans[0].type) == "DE89370400440532013000"
+
+
+def test_detect_ibans_wrapped_over_one_line_break() -> None:
+    spans = list(detect_ibans("IBAN DE89 3704 0044\n0532 0130 00 EUR"))
+
+    assert [s.text for s in spans] == ["DE89 3704 0044\n0532 0130 00"]
+    assert canonicalize(spans[0].text, spans[0].type) == "DE89370400440532013000"
+
+
+def test_detect_ibans_wrap_stops_at_country_length() -> None:
+    # A four-letter word on the next line looks like one more group.
+    spans = list(detect_ibans("BE71 0961 2345\n6769\nBANK"))
+
+    assert [s.text for s in spans] == ["BE71 0961 2345\n6769"]
+
+
+def test_detect_ibans_not_joined_across_blank_line() -> None:
+    assert list(detect_ibans("DE89 3704 0044\n\n0532 0130 00")) == []
+
+
 def test_detect_ibans_found_after_iban_shaped_reference() -> None:
     # "XY12" looks like the start of an IBAN and must not consume the real one.
     spans = list(detect_ibans("Ref XY12 DE89 3704 0044 0532 0130 00"))

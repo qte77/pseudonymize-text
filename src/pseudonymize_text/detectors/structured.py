@@ -21,13 +21,16 @@ _EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"
 )
 _SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-# Electronic form, or print form: 4-char groups split by one space or NBSP.
+# Electronic form, or print form: 4-char groups split by exactly one separator
+# character: space, tab, NBSP, thin space, narrow NBSP, or a line break (a wrap).
+# One character each keeps the length arithmetic in _longest_valid_iban exact.
 # The lookahead lets a candidate start inside an earlier, rejected one.
+_IBAN_SEP = "[ \t\n\xa0\u2009\u202f]"
 _IBAN_CANDIDATE_RE = re.compile(
-    r"\b(?=([A-Z]{2}\d{2}(?:[A-Z0-9]{11,30}"
-    r"|(?:[ \xa0][A-Z0-9]{4}){2,7}(?:[ \xa0][A-Z0-9]{1,3})?)\b))"
+    rf"\b(?=([A-Z]{{2}}\d{{2}}(?:[A-Z0-9]{{11,30}}"
+    rf"|(?:{_IBAN_SEP}[A-Z0-9]{{4}}){{2,7}}(?:{_IBAN_SEP}[A-Z0-9]{{1,3}})?)\b))"
 )
-_IBAN_SEPARATOR_RE = re.compile(r"[ \xa0]")
+_IBAN_SEPARATOR_RE = re.compile(_IBAN_SEP)
 _BBAN_PART_RE = re.compile(r"(\d+)![nac]")
 _CC_CANDIDATE_RE = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
 
